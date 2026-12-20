@@ -87,6 +87,15 @@ change from run to run.
 
 - The OpenAI key comes from the `OPENAI_API_KEY` environment variable. Never hardcode it
   and never commit it. Do not read `.env` files.
+- Secrets live only in `.env` (or `.env.local`), both gitignored. `.env.example` is the
+  committed template that lists the variable names with empty values; keep it in sync.
+- The code loads `.env` at run time (for example `uv run --env-file .env main.py`). Do not
+  `source .env` in the shell that starts an agent: the agent would inherit the values.
+- `.claude/settings.json` enforces this for Claude Code: deny rules on `.env` for the
+  file tools, and the OS-level sandbox (`denyRead` on `.env`, `OPENAI_API_KEY` removed from
+  the environment, no running commands outside the sandbox). Deny rules alone are not
+  enough: a 2026-12-20 test showed they block `cat` but not a command that builds the file
+  name at run time. Real-API evals therefore run in the developer's own terminal.
 
 ## Git
 

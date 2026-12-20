@@ -1,1 +1,11 @@
 .venv
+
+# Secrets:
+.env
+.env.local
+
+personal-notes
+
+
+# Python bytecode cache
+__pycache__/
