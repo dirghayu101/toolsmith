@@ -40,10 +40,10 @@ Rules that follow from this:
 - Runtime dependency: `openai` (`>=3.74,<4`).
 - Type checking: mypy in strict mode (`[tool.mypy] strict = true`). Tests: pytest.
 
-Current state (2026-12-20): the uv project is set up (`pyproject.toml` with `openai`,
-`uv.lock` committed). mypy and pytest are **not added yet**, and there is no `[tool.mypy]`
-section. `client/llm_client.py` is empty and `main.py` is a hello-world. Update this
-section as that changes.
+Current state (2026-12-26): `client/llm_client.py` streams typed events
+(`client/response.py`) from OpenRouter and retries temporary errors with exponential
+backoff. pytest is set up with tests in `tests/`. mypy and CI are **not added yet**, and
+`main.py` is a demo script. Update this section as that changes.
 
 ## Testing
 
@@ -85,15 +85,15 @@ change from run to run.
 
 ## Secrets
 
-- The OpenAI key comes from the `OPENAI_API_KEY` environment variable. Never hardcode it
+- The OpenRouter key comes from the `OPEN_ROUTER_API_KEY` environment variable. Never hardcode it
   and never commit it. Do not read `.env` files.
 - Secrets live only in `.env` (or `.env.local`), both gitignored. `.env.example` is the
   committed template that lists the variable names with empty values; keep it in sync.
 - The code loads `.env` at run time (for example `uv run --env-file .env main.py`). Do not
   `source .env` in the shell that starts an agent: the agent would inherit the values.
 - `.claude/settings.json` enforces this for Claude Code: deny rules on `.env` for the
-  file tools, and the OS-level sandbox (`denyRead` on `.env`, `OPENAI_API_KEY` removed from
-  the environment, no running commands outside the sandbox). Deny rules alone are not
+  file tools, and the OS-level sandbox (`denyRead` on `.env`, `OPENAI_API_KEY` and
+  `OPEN_ROUTER_API_KEY` removed from the environment, no running commands outside the sandbox). Deny rules alone are not
   enough: a 2026-12-20 test showed they block `cat` but not a command that builds the file
   name at run time. Real-API evals therefore run in the developer's own terminal.
 
