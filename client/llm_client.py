@@ -1,6 +1,20 @@
 import os
-from typing import Any
+from typing import Any, AsyncGenerator
 from openai import AsyncOpenAI
+from openai.types import CompletionUsage
+
+from client.response import EventType, StreamEvent, TextDelta, TokenUsage
+
+
+def _to_token_usage(usage: CompletionUsage) -> TokenUsage:
+    details = usage.prompt_tokens_details
+    cached = details.cached_tokens if details else None
+    return TokenUsage(
+        prompt_tokens=usage.prompt_tokens,
+        completion_tokens=usage.completion_tokens,
+        total_tokens=usage.total_tokens,
+        cached_tokens=cached or 0,
+    )
 
 
 class LLMClient:
@@ -24,7 +38,7 @@ class LLMClient:
         self,
         messages: list[dict[str, Any]],
         stream: bool = True,
-    ):
+    ) -> AsyncGenerator[StreamEvent, None]:
         client = self.get_client()
 
         kwargs = {
@@ -34,17 +48,65 @@ class LLMClient:
         }
 
         if stream:
-            self._stream_response()
+            async for event in self._stream_response(client, kwargs):
+                yield event
         else:
-            await self._non_stream_response(client, kwargs)
+            event = await self._non_stream_response(client, kwargs)
+            yield event
+        return
 
-    async def _stream_response(self):
-        pass
+    async def _stream_response(
+        self,
+        client: AsyncOpenAI,
+        kwargs: dict[str, Any],
+    ) -> AsyncGenerator[StreamEvent, None]:
+        response = await client.chat.completions.create(**kwargs)
+
+        finish_reason: str | None = None
+        usage: TokenUsage | None = None
+        async for chunk in response:
+            if chunk.usage:
+                usage = _to_token_usage(chunk.usage)
+            if not chunk.choices:
+                continue
+
+            choice = chunk.choices[0]
+            delta = choice.delta
+
+            if choice.finish_reason:
+                finish_reason = choice.finish_reason
+
+            if delta.content:
+                yield StreamEvent(
+                    type=EventType.TEXT_DELTA,
+                    text_delta=TextDelta(delta.content),
+                )
+        yield StreamEvent(
+            type=EventType.MESSAGE_COMPLETE,
+            finish_reason=finish_reason,
+            usage=usage,
+        )
 
     async def _non_stream_response(
         self,
         client: AsyncOpenAI,
         kwargs: dict[str, Any],
-    ):
+    ) -> StreamEvent:
         response = await client.chat.completions.create(**kwargs)
-        print(response)
+        choice = response.choices[0]
+        message = choice.message
+
+        text_delta = None
+        if message.content:
+            text_delta = TextDelta(content=message.content)
+
+        usage = None
+        if response.usage:
+            usage = _to_token_usage(response.usage)
+
+        return StreamEvent(
+            type=EventType.MESSAGE_COMPLETE,
+            text_delta=text_delta,
+            finish_reason=choice.finish_reason,
+            usage=usage,
+        )
