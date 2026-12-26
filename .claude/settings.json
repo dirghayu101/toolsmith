@@ -15,7 +15,8 @@
     },
     "credentials": {
       "envVars": [
-        { "name": "OPENAI_API_KEY", "mode": "deny" }
+        { "name": "OPENAI_API_KEY", "mode": "deny" },
+        { "name": "OPEN_ROUTER_API_KEY", "mode": "deny" }
       ]
     },
     "network": {
