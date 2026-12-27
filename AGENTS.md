@@ -37,13 +37,17 @@ Rules that follow from this:
 - Add packages with `uv add <pkg>`, dev-only tools with `uv add --dev <pkg>`. Never
   `pip install` into the venv: the package would not be recorded.
 - Run things with `uv run <cmd>`. A fresh clone sets up with `uv sync`.
-- Runtime dependency: `openai` (`>=3.74,<4`).
+- Runtime dependencies: `openai` (`>=3.74,<4`), `click` (command line) and `rich` (terminal
+  output).
 - Type checking: mypy in strict mode (`[tool.mypy] strict = true`). Tests: pytest.
 
-Current state (2026-12-26): `client/llm_client.py` streams typed events
+Current state (2026-12-27): `client/llm_client.py` streams typed events
 (`client/response.py`) from OpenRouter and retries temporary errors with exponential
-backoff. pytest is set up with tests in `tests/`. mypy and CI are **not added yet**, and
-`main.py` is a demo script. Update this section as that changes.
+backoff. `agent/agent.py` wraps one model call and yields `AgentEvent`s
+(`agent/events.py`); it has no conversation context or tools yet. `main.py` is a Click CLI
+that takes one prompt and prints the answer through `ui/tui.py` (Rich). pytest covers
+`client/` only: tests for `agent/` and the CLI are deferred until the loop settles. mypy
+and CI are **not added yet**. Update this section as that changes.
 
 ## Testing
 

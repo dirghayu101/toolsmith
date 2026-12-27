@@ -12,7 +12,7 @@ from openai.types import CompletionUsage
 from openai.types.chat import ChatCompletion, ChatCompletionChunk
 
 from client.llm_client import LLMClient, _to_token_usage
-from client.response import EventType, StreamEvent, TextDelta, TokenUsage
+from client.response import StreamEventType, StreamEvent, TextDelta, TokenUsage
 
 MESSAGES = [{"role": "user", "content": "Hi"}]
 USAGE = {"prompt_tokens": 10, "completion_tokens": 5, "total_tokens": 15}
@@ -124,7 +124,9 @@ async def test_chatCompletion_streaming_yieldsOneTextDeltaPerChunk(monkeypatch):
 
     events = [event async for event in llm.chat_completion(MESSAGES, stream=True)]
 
-    texts = [e.text_delta.content for e in events if e.type == EventType.TEXT_DELTA]
+    texts = [
+        e.text_delta.content for e in events if e.type == StreamEventType.TEXT_DELTA
+    ]
     assert texts == ["Hel", "lo"]
 
 
@@ -135,7 +137,7 @@ async def test_chatCompletion_streamEnds_lastEventHasFinishReasonAndUsage(monkey
     events = [event async for event in llm.chat_completion(MESSAGES, stream=True)]
 
     assert events[-1] == StreamEvent(
-        type=EventType.MESSAGE_COMPLETE,
+        type=StreamEventType.MESSAGE_COMPLETE,
         finish_reason="stop",
         usage=TokenUsage(prompt_tokens=10, completion_tokens=5, total_tokens=15),
     )
@@ -148,7 +150,7 @@ async def test_chatCompletion_notStreaming_yieldsOneCompleteEvent(monkeypatch):
 
     assert events == [
         StreamEvent(
-            type=EventType.MESSAGE_COMPLETE,
+            type=StreamEventType.MESSAGE_COMPLETE,
             text_delta=TextDelta("Hello"),
             finish_reason="stop",
             usage=TokenUsage(prompt_tokens=10, completion_tokens=5, total_tokens=15),
@@ -171,7 +173,7 @@ async def test_chatCompletion_temporaryErrorThenSuccess_yieldsOnlyTheAnswer(
 
     events = [event async for event in llm.chat_completion(MESSAGES, stream=False)]
 
-    assert [e.type for e in events] == [EventType.MESSAGE_COMPLETE]
+    assert [e.type for e in events] == [StreamEventType.MESSAGE_COMPLETE]
 
 
 @pytest.mark.parametrize(
@@ -199,7 +201,7 @@ async def test_chatCompletion_everyAttemptFails_yieldsOneErrorEvent(
     events = [event async for event in llm.chat_completion(MESSAGES, stream=False)]
 
     assert events == [
-        StreamEvent(type=EventType.ERROR, error="Rate limit exceeded: test error")
+        StreamEvent(type=StreamEventType.ERROR, error="Rate limit exceeded: test error")
     ]
 
 
@@ -211,7 +213,9 @@ async def test_chatCompletion_permanentError_yieldsErrorWithoutRetrying(
 
     events = [event async for event in llm.chat_completion(MESSAGES, stream=False)]
 
-    assert events == [StreamEvent(type=EventType.ERROR, error="API error: test error")]
+    assert events == [
+        StreamEvent(type=StreamEventType.ERROR, error="API error: test error")
+    ]
 
 
 async def test_chatCompletion_streamDropsAfterText_doesNotRepeatText(
@@ -223,7 +227,10 @@ async def test_chatCompletion_streamDropsAfterText_doesNotRepeatText(
 
     events = [event async for event in llm.chat_completion(MESSAGES, stream=True)]
 
-    assert [e.type for e in events] == [EventType.TEXT_DELTA, EventType.ERROR]
+    assert [e.type for e in events] == [
+        StreamEventType.TEXT_DELTA,
+        StreamEventType.ERROR,
+    ]
 
 
 def test_getClient_newClient_turnsOffSdkRetries(monkeypatch):
