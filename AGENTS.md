@@ -27,8 +27,10 @@ Rules that follow from this:
 4. If a test is hard to write because the core code is hard to test (for example the
    OpenAI client is created at import time and cannot be swapped out), say so and
    explain the design change that would help. The developer decides.
-5. The developer is learning. Briefly explain the non-obvious choices behind tests,
-   CI, benchmarks and evals: why this approach, what it catches, and what it misses.
+5. The developer knows TypeScript and is new to Python. Explain in full, not in one-line
+   summaries. For a bug, show the current line, an input that triggers it, what happens,
+   what should happen, and why the fix works. For tests, CI, benchmarks and evals, also
+   explain why this approach, what it catches, and what it misses.
 
 ## Stack and tooling
 
@@ -37,17 +39,20 @@ Rules that follow from this:
 - Add packages with `uv add <pkg>`, dev-only tools with `uv add --dev <pkg>`. Never
   `pip install` into the venv: the package would not be recorded.
 - Run things with `uv run <cmd>`. A fresh clone sets up with `uv sync`.
-- Runtime dependencies: `openai` (`>=3.74,<4`), `click` (command line) and `rich` (terminal
-  output).
+- Runtime dependencies: `openai` (`>=3.74,<4`), `click` (command line), `rich` (terminal
+  output) and `tiktoken` (token counts).
 - Type checking: mypy in strict mode (`[tool.mypy] strict = true`). Tests: pytest.
 
 Current state (2026-12-27): `client/llm_client.py` streams typed events
 (`client/response.py`) from OpenRouter and retries temporary errors with exponential
 backoff. `agent/agent.py` wraps one model call and yields `AgentEvent`s
-(`agent/events.py`); it has no conversation context or tools yet. `main.py` is a Click CLI
-that takes one prompt and prints the answer through `ui/tui.py` (Rich). pytest covers
-`client/` only: tests for `agent/` and the CLI are deferred until the loop settles. mypy
-and CI are **not added yet**. Update this section as that changes.
+(`agent/events.py`). `context/manager.py` keeps the conversation and adds the system prompt
+(`prompts/system.py`). `utils/text.py` counts tokens with an OpenAI tokenizer, so counts for
+other models are estimates. There are no tools yet, although the system prompt already
+describes some. `main.py` is a Click CLI that takes one prompt and prints the answer through
+`ui/tui.py` (Rich). Tests mirror the source folders (`tests/agent/`, `tests/client/`, ...),
+with shared stand-ins in `tests/fake_llm_client.py`. mypy and CI are **not added yet**. Update this
+section as that changes.
 
 ## Testing
 

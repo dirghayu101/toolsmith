@@ -235,6 +235,7 @@ async def test_chatCompletion_streamDropsAfterText_doesNotRepeatText(
 
 def test_getClient_newClient_turnsOffSdkRetries(monkeypatch):
     monkeypatch.setenv("OPEN_ROUTER_API_KEY", "test-key")
+    monkeypatch.setenv("OPEN_ROUTER_BASE_URL", "https://test.invalid")
 
     client = LLMClient().get_client()
 

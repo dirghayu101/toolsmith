@@ -14,7 +14,7 @@ Early development. It answers one prompt at a time and does not remember earlier
 - [x] Retries with exponential backoff for temporary API errors
 - [x] Typed events between layers
 - [x] Command-line interface
-- [ ] Conversation context
+- [x] Conversation context
 - [ ] Tool calling
 - [ ] Type checking and CI
 - [ ] Benchmarks and evaluations
@@ -96,6 +96,9 @@ retrying once any text has been sent, because a retry would repeat that text.
 | `agent/` | The agent and its events |
 | `client/` | The model client and its events |
 | `tests/` | Unit tests |
+| `context/` | The conversation history sent to the model |
+| `prompts/` | The system prompt |
+| `utils/` | Token counting |
 
 ## Tests
 
