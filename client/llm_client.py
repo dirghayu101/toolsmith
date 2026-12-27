@@ -10,7 +10,7 @@ from openai import (
 )
 from openai.types import CompletionUsage
 
-from client.response import EventType, StreamEvent, TextDelta, TokenUsage
+from client.response import StreamEventType, StreamEvent, TextDelta, TokenUsage
 
 # Temporary failures: the same request may work a moment later.
 RETRYABLE_ERRORS = (RateLimitError, APIConnectionError, InternalServerError)
@@ -28,7 +28,7 @@ def _to_error_event(error: APIError) -> StreamEvent:
         label = "Connection error"
     else:
         label = "API error"
-    return StreamEvent(type=EventType.ERROR, error=f"{label}: {error}")
+    return StreamEvent(type=StreamEventType.ERROR, error=f"{label}: {error}")
 
 
 def _to_token_usage(usage: CompletionUsage) -> TokenUsage:
@@ -112,11 +112,11 @@ class LLMClient:
 
             if delta.content:
                 yield StreamEvent(
-                    type=EventType.TEXT_DELTA,
+                    type=StreamEventType.TEXT_DELTA,
                     text_delta=TextDelta(delta.content),
                 )
         yield StreamEvent(
-            type=EventType.MESSAGE_COMPLETE,
+            type=StreamEventType.MESSAGE_COMPLETE,
             finish_reason=finish_reason,
             usage=usage,
         )
@@ -139,7 +139,7 @@ class LLMClient:
             usage = _to_token_usage(response.usage)
 
         yield StreamEvent(
-            type=EventType.MESSAGE_COMPLETE,
+            type=StreamEventType.MESSAGE_COMPLETE,
             text_delta=text_delta,
             finish_reason=choice.finish_reason,
             usage=usage,

@@ -1,4 +1,4 @@
-from client.response import EventType, TokenUsage
+from client.response import StreamEventType, TokenUsage
 
 
 def test_tokenUsageAdd_twoUsages_sumsEveryField():
@@ -19,5 +19,5 @@ def test_tokenUsageAdd_twoUsages_sumsEveryField():
     )
 
 
-def test_eventType_differentMembers_areNotEqual():
-    assert EventType.TEXT_DELTA != EventType.ERROR
+def test_streamEventType_differentMembers_areNotEqual():
+    assert StreamEventType.TEXT_DELTA != StreamEventType.ERROR
