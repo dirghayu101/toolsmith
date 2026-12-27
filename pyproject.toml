@@ -6,6 +6,7 @@ dependencies = [
     "click>=8.5.1",
     "openai>=3.74,<4",
     "rich>=15.0.0",
+    "tiktoken>=0.14.0",
 ]
 
 [dependency-groups]
@@ -18,5 +19,6 @@ dev = [
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+addopts = ["--import-mode=importlib"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
