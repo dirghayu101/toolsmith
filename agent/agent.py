@@ -15,7 +15,7 @@ class Agent:
         # TODO: add user message to context
         final_response: str | None = None
 
-        async for event in self._agentic_loop():
+        async for event in self._agentic_loop(message):
             yield event
 
             if event.type == AgentEventType.TEXT_COMPLETE:
@@ -23,8 +23,11 @@ class Agent:
 
         yield AgentEvent.agent_end(final_response)
 
-    async def _agentic_loop(self) -> AsyncGenerator[AgentEvent, None]:
-        messages = [{"role": "user", "content": "Hey what is going on?"}]
+    async def _agentic_loop(
+        self,
+        message: str,
+    ) -> AsyncGenerator[AgentEvent, None]:
+        messages = [{"role": "user", "content": message}]
 
         response_text = ""
         async for event in self.client.chat_completion(messages, True):
