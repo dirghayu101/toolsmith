@@ -40,7 +40,7 @@ class CLI:
                     assistant_streaming = False
             elif agent_event.type == AgentEventType.AGENT_ERROR:
                 error = agent_event.data.get("error", "Unknown error")
-                console.print(f"\n[error]Error: {error}[/error]")
+                console.print(f"\nError: {error}", style="error", markup=False)
 
         return final_response
 
@@ -57,4 +57,5 @@ def main(
             sys.exit(1)
 
 
-main()
+if __name__ == "__main__":
+    main()
