@@ -9,17 +9,20 @@ class Agent:
     def __init__(self):
         self.client = LLMClient()
 
-    async def run(self, message: str):
+    async def run(
+        self,
+        message: str,
+    ) -> AsyncGenerator[AgentEvent, None]:
         yield AgentEvent.agent_start(message)
 
         # TODO: add user message to context
         final_response: str | None = None
 
-        async for event in self._agentic_loop(message):
-            yield event
+        async for agent_event in self._agentic_loop(message):
+            yield agent_event
 
-            if event.type == AgentEventType.TEXT_COMPLETE:
-                final_response = event.data.get("content")
+            if agent_event.type == AgentEventType.TEXT_COMPLETE:
+                final_response = agent_event.data.get("content")
 
         yield AgentEvent.agent_end(final_response)
 
@@ -30,15 +33,15 @@ class Agent:
         messages = [{"role": "user", "content": message}]
 
         response_text = ""
-        async for event in self.client.chat_completion(messages, True):
-            if event.type == StreamEventType.TEXT_DELTA:
-                if event.text_delta:
-                    content = event.text_delta.content
+        async for stream_event in self.client.chat_completion(messages, True):
+            if stream_event.type == StreamEventType.TEXT_DELTA:
+                if stream_event.text_delta:
+                    content = stream_event.text_delta.content
                     response_text += content
                     yield AgentEvent.text_delta(content)
-            elif event.type == StreamEventType.ERROR:
+            elif stream_event.type == StreamEventType.ERROR:
                 yield AgentEvent.agent_error(
-                    event.error or "Unknown error occurred.",
+                    stream_event.error or "Unknown error occurred.",
                 )
 
         if response_text:

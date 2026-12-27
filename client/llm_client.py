@@ -50,8 +50,8 @@ class LLMClient:
     def get_client(self) -> AsyncOpenAI:
         if self._client is None:
             self._client = AsyncOpenAI(
-                api_key=os.environ.get("OPEN_ROUTER_API_KEY"),
-                base_url=os.environ.get("OPEN_ROUTER_BASE_URL"),
+                api_key=os.environ["OPEN_ROUTER_API_KEY"],
+                base_url=os.environ["OPEN_ROUTER_BASE_URL"],
                 max_retries=0,  # chat_completion does the retrying
             )
         return self._client
